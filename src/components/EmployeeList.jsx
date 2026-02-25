@@ -4,10 +4,11 @@ import Loader from "./Loader";
 import ErrorMessage from "./ErrorMessage";
 import EmptyState from "./EmptyState";
 
-export default function EmployeeList() {
+export default function EmployeeList({ refresh }) {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   async function fetchEmployees() {
     setLoading(true);
@@ -17,22 +18,37 @@ export default function EmployeeList() {
       const data = await apiRequest("/api/employees");
       setEmployees(data);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Failed to load employees.");
     }
 
     setLoading(false);
   }
 
   async function handleDelete(id) {
-    await apiRequest(`/api/employees/${id}`, {
-      method: "DELETE",
-    });
-    fetchEmployees();
+    setError("");
+    setSuccess("");
+
+    try {
+      await apiRequest(`/api/employees/${id}`, {
+        method: "DELETE",
+      });
+
+      setSuccess("Employee deleted successfully");
+      fetchEmployees();
+
+      // auto clear success
+      setTimeout(() => {
+        setSuccess("");
+      }, 3000);
+
+    } catch (err) {
+      setError(err.message || "Failed to delete employee.");
+    }
   }
 
   useEffect(() => {
     fetchEmployees();
-  }, []);
+  }, [refresh]);
 
   return (
     <div className="card">
@@ -40,6 +56,8 @@ export default function EmployeeList() {
 
       {loading && <Loader />}
       {error && <ErrorMessage message={error} />}
+      {success && <p className="success">{success}</p>}
+
       {!loading && employees.length === 0 && (
         <EmptyState message="No employees found." />
       )}

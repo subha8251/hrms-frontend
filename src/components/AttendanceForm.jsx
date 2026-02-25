@@ -2,16 +2,21 @@ import { useState } from "react";
 import { apiRequest } from "../api/api";
 
 export default function AttendanceForm({ onSuccess }) {
+  const today = new Date().toISOString().split("T")[0];
+
   const [form, setForm] = useState({
     employee_id: "",
-    date: "",
+    date: today,
     status: "Present",
   });
+
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setSuccess("");
 
     try {
       await apiRequest("/api/attendance", {
@@ -20,7 +25,23 @@ export default function AttendanceForm({ onSuccess }) {
         body: JSON.stringify(form),
       });
 
-      onSuccess();
+      setSuccess("Attendance marked successfully");
+
+      if (typeof onSuccess === "function") {
+        onSuccess();
+      }
+
+      setForm({
+        employee_id: "",
+        date: today,
+        status: "Present",
+      });
+
+      // Auto hide success after 3 seconds
+      setTimeout(() => {
+        setSuccess("");
+      }, 3000);
+
     } catch (err) {
       setError(err.message);
     }
@@ -29,6 +50,7 @@ export default function AttendanceForm({ onSuccess }) {
   return (
     <div className="card">
       <h3>Mark Attendance</h3>
+
       <form onSubmit={handleSubmit} className="form">
         <input
           placeholder="Employee ID"
@@ -62,6 +84,7 @@ export default function AttendanceForm({ onSuccess }) {
       </form>
 
       {error && <p className="error">{error}</p>}
+      {success && <p className="success">{success}</p>}
     </div>
   );
 }

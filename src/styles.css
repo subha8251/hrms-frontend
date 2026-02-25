@@ -24,6 +24,13 @@ h1 {
   color: #111827;
 }
 
+.success {
+  color: #16a34a;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
 /* Grid Layout */
 .grid {
   display: grid;
