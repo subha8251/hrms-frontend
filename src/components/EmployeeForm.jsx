@@ -28,7 +28,9 @@ export default function EmployeeForm({ onSuccess }) {
         department: "",
       });
 
-      onSuccess();
+      if (typeof onSuccess === "function") {
+        onSuccess();
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -41,34 +43,26 @@ export default function EmployeeForm({ onSuccess }) {
         <input
           placeholder="Employee ID"
           value={form.employee_id}
-          onChange={(e) =>
-            setForm({ ...form, employee_id: e.target.value })
-          }
+          onChange={(e) => setForm({ ...form, employee_id: e.target.value })}
           required
         />
         <input
           placeholder="Full Name"
           value={form.full_name}
-          onChange={(e) =>
-            setForm({ ...form, full_name: e.target.value })
-          }
+          onChange={(e) => setForm({ ...form, full_name: e.target.value })}
           required
         />
         <input
           placeholder="Email"
           type="email"
           value={form.email}
-          onChange={(e) =>
-            setForm({ ...form, email: e.target.value })
-          }
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
           required
         />
         <input
           placeholder="Department"
           value={form.department}
-          onChange={(e) =>
-            setForm({ ...form, department: e.target.value })
-          }
+          onChange={(e) => setForm({ ...form, department: e.target.value })}
           required
         />
 
